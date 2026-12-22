@@ -1,0 +1,325 @@
+
+{# ============================================
+   EDF TEMPO - VINTAGE CONTROL PANEL
+   Données fournies par Symfony / Twig
+============================================ #}
+
+<style>
+.tempo-gauges {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin: 35px auto;
+}
+
+/* Boîtier métallique */
+.tempo-gauges .tempo-card {
+    position: relative;
+    width: 370px;
+    max-width: 100%;
+    padding: 24px 18px 20px;
+    box-sizing: border-box;
+    text-align: center;
+
+    background:
+        radial-gradient(circle at 15px 15px,
+            #b8b4a5 0 2px,
+            #454b46 3px 5px,
+            transparent 6px),
+        radial-gradient(circle at calc(100% - 15px) 15px,
+            #b8b4a5 0 2px,
+            #454b46 3px 5px,
+            transparent 6px),
+        radial-gradient(circle at 15px calc(100% - 15px),
+            #b8b4a5 0 2px,
+            #454b46 3px 5px,
+            transparent 6px),
+        radial-gradient(circle at calc(100% - 15px) calc(100% - 15px),
+            #b8b4a5 0 2px,
+            #454b46 3px 5px,
+            transparent 6px),
+        linear-gradient(145deg, #414944, #252c29 65%, #1d2421);
+
+    border: 2px solid #68716a;
+    border-radius: 12px;
+
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,.25),
+        inset 0 -5px 12px rgba(0,0,0,.5),
+        0 8px 15px rgba(0,0,0,.5);
+}
+
+/* Plaque supérieure */
+.tempo-gauges .tempo-card h2 {
+    color: #d6d1b9;
+    font-family: monospace;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 5px 0 18px;
+    padding-bottom: 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #68716a;
+    text-shadow: 0 0 5px rgba(220,220,180,.2);
+}
+
+/* Cadran */
+.tempo-gauges svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.tempo-gauges .tempo-zone {
+    fill: none;
+    stroke-width: 25;
+    stroke-linecap: butt;
+}
+
+/* Aiguille */
+.tempo-gauges .tempo-aiguille {
+    stroke: #e2d8b9;
+    stroke-width: 4;
+    stroke-linecap: round;
+    filter: drop-shadow(1px 2px 2px rgba(0,0,0,.7));
+}
+
+/* Axe central */
+.tempo-gauges .tempo-centre {
+    fill: #b6a77c;
+    stroke: #4c4b40;
+    stroke-width: 3;
+}
+
+/* Afficheur */
+.tempo-gauges .tempo-libelle {
+    display: block;
+    margin: 5px 0 0;
+    padding: 8px 5px;
+    background: #171e1b !important;
+    border: 2px solid #59615a;
+    border-radius: 3px;
+    font-family: monospace;
+    font-size: 23px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-shadow: 0 0 8px currentColor;
+    box-shadow:
+        inset 0 2px 7px rgba(0,0,0,.8),
+        0 1px 0 rgba(255,255,255,.1);
+}
+
+/* Couleurs */
+.tempo-gauges .inconnu { color: #999e91; }
+.tempo-gauges .bleu    { color: #559cdb; }
+.tempo-gauges .blanc   { color: #e2ddc8; }
+.tempo-gauges .rouge   { color: #e45d53; }
+
+/* Date */
+.tempo-gauges .tempo-date {
+    margin-top: 12px;
+    color: #a6a994;
+    font-family: monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Statut */
+.tempo-gauges .tempo-status {
+    margin-top: 6px;
+    color: #758477;
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* Responsive */
+@media (max-width: 740px) {
+    .tempo-gauges {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .tempo-gauges .tempo-card {
+        width: 370px;
+    }
+}
+</style>
+
+
+{# ============================================
+   CONFIGURATION DES DONNEES
+============================================ #}
+
+{% set tempoDays = [
+    {
+        label: "AUJOURD'HUI",
+        data: today|default(null)
+    },
+    {
+        label: "DEMAIN",
+        data: tomorrow|default(null)
+    }
+] %}
+
+
+{# ============================================
+   PUPITRE DE CONTROLE
+============================================ #}
+
+<div class="tempo-gauges">
+
+    {% for day in tempoDays %}
+
+        {% set code = day.data ? day.data.codeJour|default(0) : 0 %}
+        {% set code = code in [0, 1, 2, 3] ? code : 0 %}
+
+        <div class="tempo-card"
+             data-code="{{ code }}">
+
+            <h2>{{ day.label }}</h2>
+
+            <svg viewBox="0 0 340 195">
+
+                {# Gris #}
+                <path class="tempo-zone"
+                    stroke="#777c75"
+                    d="M30 165 A140 140 0 0 1 310 165"
+                    pathLength="180"
+                    stroke-dasharray="45 135"
+                    stroke-dashoffset="0"/>
+
+                {# Bleu #}
+                <path class="tempo-zone"
+                    stroke="#4c83ac"
+                    d="M30 165 A140 140 0 0 1 310 165"
+                    pathLength="180"
+                    stroke-dasharray="45 135"
+                    stroke-dashoffset="-45"/>
+
+                {# Blanc #}
+                <path class="tempo-zone"
+                    stroke="#d8d2bd"
+                    d="M30 165 A140 140 0 0 1 310 165"
+                    pathLength="180"
+                    stroke-dasharray="45 135"
+                    stroke-dashoffset="-90"/>
+
+                {# Rouge #}
+                <path class="tempo-zone"
+                    stroke="#b94b43"
+                    d="M30 165 A140 140 0 0 1 310 165"
+                    pathLength="180"
+                    stroke-dasharray="45 135"
+                    stroke-dashoffset="-135"/>
+
+                {# Aiguille #}
+                <line class="tempo-aiguille"
+                    x1="170" y1="165"
+                    x2="170" y2="42"/>
+
+                {# Axe central #}
+                <circle class="tempo-centre"
+                    cx="170" cy="165" r="9"/>
+
+            </svg>
+
+            {# Libellé #}
+            <div class="tempo-libelle inconnu">
+                INCONNU
+            </div>
+
+            {# Date #}
+            <div class="tempo-date">
+                {{ day.data.dateJour|default('') }}
+            </div>
+
+            {# Période #}
+            <div class="tempo-status">
+                {{ day.data.periode|default('') }}
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+{# ============================================
+   POSITIONNEMENT DES AIGUILLES
+   Aucun appel API - données Twig uniquement
+============================================ #}
+
+<script>
+(function () {
+
+    const couleurs = {
+        0: {
+            nom: 'INCONNU',
+            classe: 'inconnu',
+            angle: -67.5
+        },
+        1: {
+            nom: 'BLEU',
+            classe: 'bleu',
+            angle: -22.5
+        },
+        2: {
+            nom: 'BLANC',
+            classe: 'blanc',
+            angle: 22.5
+        },
+        3: {
+            nom: 'ROUGE',
+            classe: 'rouge',
+            angle: 67.5
+        }
+    };
+
+    document.querySelectorAll(
+        '.tempo-gauges .tempo-card'
+    ).forEach(card => {
+
+        const code = Number(card.dataset.code);
+        const info = couleurs[code] || couleurs[0];
+
+        const aiguille = card.querySelector(
+            '.tempo-aiguille'
+        );
+
+        // Calcul de l'extrémité de l'aiguille
+        const angle = info.angle * Math.PI / 180;
+        const longueur = 123;
+
+        const x = 170 + longueur * Math.sin(angle);
+        const y = 165 - longueur * Math.cos(angle);
+
+        // Départ fixe au centre du cadran
+        aiguille.setAttribute('x1', 170);
+        aiguille.setAttribute('y1', 165);
+
+        // Extrémité calculée
+        aiguille.setAttribute('x2', x);
+        aiguille.setAttribute('y2', y);
+
+        // Afficheur
+        const libelle = card.querySelector(
+            '.tempo-libelle'
+        );
+
+        libelle.textContent = info.nom;
+        libelle.className =
+            'tempo-libelle ' + info.classe;
+
+    });
+
+})();
+</script>
+
